@@ -570,11 +570,11 @@ function displayWeatherStatus(city){
     const el = document.querySelector(`#${city.id} .weather-status`);
     const fmt = new Intl.DateTimeFormat("en-US",{timeZone:city.tz,hour:"numeric",minute:"2-digit"});
     const stale = state.sources.some(s=>weatherNow()-s.timestamp>s.maxAge || weatherNow()<s.timestamp-65*60000);
-    el.textContent = state.sources.map(s=>`${s.name} ${fmt.format(new Date(s.timestamp))}`).join(" • ") + (state.estimated ? " • ~ estimated" : "") + (stale ? " • STALE" : "") + (state.failed ? " • Refresh failed" : "");
+    el.textContent = state.sources.map(s=>`${s.name} ${fmt.format(new Date(s.timestamp))}`).join(" • ") + (state.estimated ? " • ? estimated" : "") + (stale ? " • STALE" : "") + (state.failed ? " • Refresh failed" : "");
     el.style.color = stale || state.failed ? "#ffb17c" : "#d7e5ff";
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function valueText(field,unit){return field ? `${field.estimated ? "~" : ""}${number(field.value)}${unit}` : "Not reported";}
+function valueText(field,unit){return field ? `${field.estimated ? "?" : ""}${number(field.value)}${unit}` : "Not reported";}
 function fieldRow(label,field,unit){
     return `<div class="row"><span>${label}</span><strong title="${escapeHTML(field?.source || "No valid NWS data available")}">${valueText(field,unit)}</strong></div>`;
 }
@@ -639,7 +639,7 @@ function renderNWS(city,point,observations,gridData,hourlyData,dailyData){
     let night = hour ? !hour.isDaytime : /\/night\//.test(iconURL);
     if(finite(sunrise) && finite(sunset) && weatherNow()-sunrise < 24*3600000) night=weatherNow()<sunrise || weatherNow()>=sunset;
     card.querySelector(".icon").textContent = observationIcon(description,night,iconURL);
-    card.querySelector(".condition").textContent = `${record ? "" : hour ? "~" : ""}${description}`;
+    card.querySelector(".condition").textContent = `${record ? "" : hour ? "?" : ""}${description}`;
     card.querySelector(".temp").textContent = valueText(temp,"°F");
     card.querySelector(".temp").title = temp?.source || "No valid temperature";
     const dailyTime = Date.parse(dailyData?.properties?.updateTime || dailyData?.properties?.generatedAt);
